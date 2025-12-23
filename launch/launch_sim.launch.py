@@ -21,11 +21,23 @@ def generate_launch_description():
     world = os.path.join(package_share_directory, 'worlds', 'wall.world')
 
     # ✅ Gazebo Launch
+    # gazebo = IncludeLaunchDescription(
+    #     PythonLaunchDescriptionSource([os.path.join(
+    #         get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py'
+    #     )]), launch_arguments={'world': world}.items()
+    # )
+
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
             get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py'
-        )]), launch_arguments={'world': world}.items()
+        )]),
+        launch_arguments={
+            'world': world,
+            'gui': 'true',             # <— disable gzclient for now
+            'verbose': 'true'
+        }.items()
     )
+
 
     # ✅ Spawn the robot in Gazebo
     spawn_entity = Node(
