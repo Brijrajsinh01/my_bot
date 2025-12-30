@@ -5,7 +5,6 @@ from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import Bool
-from visualization_msgs.msg import Marker
 import numpy as np
 import cv2
 import tf2_ros
@@ -17,7 +16,6 @@ class ContourFrontierExplorer(Node):
 
         self.subscription = self.create_subscription(OccupancyGrid, '/map', self.map_callback, 10)
         self.goal_publisher = self.create_publisher(PoseStamped, '/exploration_goal', 10)
-        self.marker_publisher = self.create_publisher(Marker, '/exploration_goal_marker', 10)
         self.done_subscription = self.create_subscription(Bool, '/goal_done', self.done_callback, 10)
 
         self.tf_buffer = tf2_ros.Buffer()
@@ -115,9 +113,6 @@ class ContourFrontierExplorer(Node):
         self.goal_publisher.publish(goal)
         self.get_logger().info(f"Published best-scoring contour goal at ({map_x:.2f}, {map_y:.2f})")
 
-        # Publish marker for visualization
-        self.publish_goal_marker(goal)
-
     def publish_goal_continuously(self):
         """
         Periodically re-publish the last goal if not acknowledged.
@@ -130,27 +125,6 @@ class ContourFrontierExplorer(Node):
             self.get_logger().info("Goal accepted. Waiting for new goal.")
             self.last_goal_sent = False
             self.goal_in_progress = False
-
-    def publish_goal_marker(self, goal):
-        """
-        Publish a marker for visualization in RViz.
-        """
-        marker = Marker()
-        marker.header = goal.header
-        marker.ns = "contour_frontier"
-        marker.id = 1
-        marker.type = Marker.SPHERE
-        marker.action = Marker.ADD
-        marker.pose = goal.pose
-        marker.scale.x = 0.4
-        marker.scale.y = 0.4
-        marker.scale.z = 0.2
-        marker.color.a = 1.0
-        marker.color.r = 0.0
-        marker.color.g = 1.0
-        marker.color.b = 0.0
-        marker.lifetime.sec = 5
-        self.marker_publisher.publish(marker)
 
     def get_robot_position(self):
         """
@@ -173,7 +147,6 @@ def main(args=None):
         pass
     node.destroy_node()
     rclpy.shutdown()
-    cv2.destroyAllWindows()
 
 
 if __name__ == '__main__':

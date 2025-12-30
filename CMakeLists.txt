@@ -32,22 +32,17 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+# Install all python scripts in scripts/ as executables
 install(
   DIRECTORY config description launch worlds scripts
   DESTINATION share/${PROJECT_NAME}
 )
+
 install(
-  PROGRAMS
-  scripts/navigation.py
-  scripts/obstacle_detector.py
-  scripts/tf_test.py
-  scripts/nav2.py
-  scripts/map.py
-  scripts/exploration_goal_publisher.py
-  scripts/nav2_copy.py
-  scripts/contour_frontier_explorer.py
-  scripts/frontier_test.py
+  DIRECTORY scripts/
   DESTINATION lib/${PROJECT_NAME}
+  USE_SOURCE_PERMISSIONS
+  FILES_MATCHING PATTERN "*.py"
 )
 
 ament_package()
