@@ -20,12 +20,17 @@ def generate_launch_description():
     # ✅ Gazebo world path
     world = os.path.join(package_share_directory, 'worlds', 'wall.world')
 
-    # ✅ Gazebo Launch
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
             get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py'
-        )]), launch_arguments={'world': world}.items()
+        )]),
+        launch_arguments={
+            'world': world,
+            'gui': 'true',             # <— disable gzclient for now
+            'verbose': 'false'
+        }.items()
     )
+
 
     # ✅ Spawn the robot in Gazebo
     spawn_entity = Node(
@@ -61,34 +66,6 @@ def generate_launch_description():
         )]), launch_arguments={'use_sim_time': 'true'}.items()
     )
 
-    # ✅ Get path to your nav2_params.yaml
-    nav2_params_path = os.path.join(package_share_directory, 'config', 'nav2_params.yaml')
-
-    # ✅ Modified Nav2 Launch with params file
-    nav2_bringup = ExecuteProcess(
-        cmd=[
-            "ros2", "launch", "nav2_bringup", "bringup_launch.py",
-            "use_sim_time:=true",
-            "map:=dummy.yaml",
-            f"params_file:={nav2_params_path}"  # ✅ Added params file
-        ],
-        output="log"  # Directing output to log
-    )
-
-    # ✅ ADD A DELAY for Nav2 (ensures SLAM publishes map first)
-    delayed_nav2_bringup = TimerAction(
-        period=20.0,  # ✅ Wait 20 seconds before starting Nav2
-        actions=[nav2_bringup]
-    )
-
-    # ✅ Additional node
-    base_link_coordinates_node = Node(
-        package=package_name,
-        executable='tf_test.py',
-        name='base_coordinates',
-        output='log',  # Directing output to log
-        emulate_tty=True
-    )
 
     # Directly control logging for all nodes
     return LaunchDescription([
@@ -97,6 +74,4 @@ def generate_launch_description():
         spawn_entity,
         rviz_node,
         slam_toolbox,  # ✅ SLAM Toolbox added correctly
-        delayed_nav2_bringup,  # ✅ Nav2 starts AFTER SLAM
-        base_link_coordinates_node
     ])
